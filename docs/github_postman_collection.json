@@ -1,0 +1,170 @@
+{
+  "info": {
+    "name": "GitHub Diploma API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{token}}", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "base_url", "value": "https://api.github.com" },
+    { "key": "token", "value": "" },
+    { "key": "repo_name", "value": "" },
+    { "key": "owner", "value": "" },
+    { "key": "auth_secret_0eik", "value": "" },
+    { "key": "username", "value": "" },
+    { "key": "repo_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Get Authenticated User",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.collectionVariables.set(\"username\", pm.response.json().login);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/vnd.github+json" },
+          { "key": "X-GitHub-Api-Version", "value": "2022-11-28" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"diploma-test-{{$timestamp}}\",\n  \"description\": \"Created via Postman for QA Diploma\",\n  \"private\": false\n}\n",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{base_url}}/user",
+          "host": ["{{base_url}}"],
+          "path": ["user"]
+        }
+      }
+    },
+    {
+      "name": "Get Public Repository Details",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "pm.collectionVariables.set(\"repo_id\", pm.response.json().id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/repos/octocat/Hello-World",
+          "host": ["{{base_url}}"],
+          "path": ["repos", "octocat", "Hello-World"]
+        }
+      }
+    },
+    {
+      "name": "Search Repositories",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/search/repositories?q=pytest",
+          "host": ["{{base_url}}"],
+          "path": ["search", "repositories"],
+          "query": [{ "key": "q", "value": "pytest" }]
+        }
+      }
+    },
+    {
+      "name": "Get Non-Existent Repository",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 404\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{base_url}}/repos/octocat/this-repo-does-not-exist-99999",
+          "host": ["{{base_url}}"],
+          "path": ["repos", "octocat", "this-repo-does-not-exist-99999"]
+        }
+      }
+    },
+    {
+      "name": "Get User with Invalid Token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status code is 401\", function () {",
+              "    pm.response.to.have.status(401);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            { "key": "token", "value": "{{auth_secret_0eik}}", "type": "string" }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/user",
+          "host": ["{{base_url}}"],
+          "path": ["user"]
+        }
+      }
+    }
+  ]
+}
